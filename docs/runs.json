@@ -1,0 +1,2080 @@
+{
+ "scenarios": [
+  {
+   "blurb": "One task where the model writes sloppy JSON, times out, reads long logs, tries to send the same email twice and cuts off its last reply.",
+   "emails_sent": [
+    {
+     "subject": "Order 1042",
+     "to": "ana@example.com"
+    }
+   ],
+   "entries": [
+    {
+     "action": "run_started",
+     "agent": "agent",
+     "data": {
+      "context_budget": 700,
+      "max_model_calls": 20,
+      "run": "run-1",
+      "task": "Check the warehouse logs, look up order 1042 and email Ana. The refund limit must be reported once."
+     },
+     "hash": "7c1dd2e31a05",
+     "seq": 1
+    },
+    {
+     "action": "model_call",
+     "agent": "model",
+     "data": {
+      "attempt": 1,
+      "prompt_tokens": 145,
+      "reply_chars": 108,
+      "run": "run-1",
+      "step": 1
+     },
+     "hash": "ac9f2a84bd0c",
+     "seq": 2
+    },
+    {
+     "action": "reply_repaired",
+     "agent": "repair",
+     "data": {
+      "after": "{\"args\":{\"order_id\":\"1042\"},\"tool\":\"lookup_order\"}",
+      "before": "Sure! Here is my next step:\n```json\n{'tool': 'lookup_order', 'args': {'order_id': '1042',}}\n```\nLet me know!",
+      "fixes": [
+       {
+        "col": 1,
+        "detail": "dropped 27 characters before the code fence",
+        "kind": "leading_text",
+        "line": 1
+       },
+       {
+        "col": 1,
+        "detail": "removed the markdown code fence",
+        "kind": "code_fence",
+        "line": 2
+       },
+       {
+        "col": 2,
+        "detail": "single-quoted string",
+        "kind": "single_quotes",
+        "line": 3
+       },
+       {
+        "col": 10,
+        "detail": "single-quoted string",
+        "kind": "single_quotes",
+        "line": 3
+       },
+       {
+        "col": 26,
+        "detail": "single-quoted string",
+        "kind": "single_quotes",
+        "line": 3
+       },
+       {
+        "col": 35,
+        "detail": "single-quoted string",
+        "kind": "single_quotes",
+        "line": 3
+       },
+       {
+        "col": 47,
+        "detail": "single-quoted string",
+        "kind": "single_quotes",
+        "line": 3
+       },
+       {
+        "col": 53,
+        "detail": "removed a trailing comma",
+        "kind": "trailing_comma",
+        "line": 3
+       },
+       {
+        "col": 1,
+        "detail": "dropped 16 characters after the JSON",
+        "kind": "trailing_text",
+        "line": 4
+       }
+      ],
+      "run": "run-1",
+      "step": 1
+     },
+     "hash": "6bcfdfdec880",
+     "seq": 3
+    },
+    {
+     "action": "tool_ran",
+     "agent": "agent",
+     "data": {
+      "args": {
+       "order_id": "1042"
+      },
+      "result": {
+       "arrives": "Dec 23",
+       "carrier": "UPS",
+       "order_id": "1042",
+       "status": "shipped"
+      },
+      "run": "run-1",
+      "step": 1,
+      "tool": "lookup_order"
+     },
+     "hash": "26c404e70e22",
+     "seq": 4
+    },
+    {
+     "action": "model_error",
+     "agent": "model",
+     "data": {
+      "attempt": 1,
+      "error": "503 Service Unavailable",
+      "run": "run-1",
+      "step": 2
+     },
+     "hash": "1ca7a2676ff3",
+     "seq": 5
+    },
+    {
+     "action": "model_call",
+     "agent": "model",
+     "data": {
+      "attempt": 2,
+      "prompt_tokens": 184,
+      "reply_chars": 53,
+      "run": "run-1",
+      "step": 2
+     },
+     "hash": "fb033d493e89",
+     "seq": 6
+    },
+    {
+     "action": "tool_ran",
+     "agent": "agent",
+     "data": {
+      "args": {
+       "name": "warehouse-1"
+      },
+      "result": "2026-12-19 09:01 INFO warehouse-1 station 2 checked pallet 401 for order 1042\n2026-12-19 09:02 INFO warehouse-1 station 3 checked pallet 402 for order 1042\n2026-12-19 09:03 INFO warehouse-1 station 4 checked pallet 403 for order 1042\n2026-12-19 09:04 INFO warehouse-1 station 5 checked pallet 404 for order 1042\n2026-12-19 09:05 INFO warehouse-1 station 1 checked pallet 405 for order 1042\n2026-12-19 09:06 INFO warehouse-1 station 2 checked pallet 406 for order 1042\n2026-12-19 09:07 INFO warehouse-1 station 3 checked pallet 407 for order 1042\n2026-12-19 09:08 INFO warehouse-1 station 4 checked pallet 408 for order 1042\n2026-12-19 09:09 INFO warehouse-1 station 5 checked pallet 409 for order 1042\n2026-12-19 09:10 INFO warehouse-1 station 1 checked pallet 410 for order 1042\n2026-12-19 09:11 INFO warehouse-1 station 2 checked pallet 411 for order 1042\n2026-12-19 09:12 INFO warehouse-1 station 3 checked pallet 412 for order 1042\n2026-12-19 09:13 INFO warehouse-1 station 4 checked pallet 413 for order 1042\n2026-12-19 09:14 INFO warehouse-1 station 5 checked pallet 414 for order 1042\n2026-12-19 09:15 INFO warehouse-1 station 1 checked pallet 415 for order 1042\n2026-12-19 09:16 INFO warehouse-1 station 2 checked pallet 416 for order 1042\n2026-12-19 09:17 INFO warehouse-1 station 3 checked pallet 417 for order 1042\n2026-12-19 09:18 INFO warehouse-1 station 4 checked pallet 418 for order 1042\n2026-12-19 09:19 INFO warehouse-1 station 5 checked pallet 419 for order 1042\n2026-12-19 09:20 INFO warehouse-1 station 1 checked pallet 420 for order 1042\n2026-12-19 09:21 INFO warehouse-1 station 2 checked pallet 421 for order 1042\n2026-12-19 09:22 INFO warehouse-1 station 3 checked pallet 422 for order 1042\n2026-12-19 09:23 INFO warehouse-1 station 4 checked pallet 423 for order 1042\n2026-12-19 09:24 INFO warehouse-1 station 5 checked pallet 424 for order 1042",
+      "run": "run-1",
+      "step": 2,
+      "tool": "read_log"
+     },
+     "hash": "e68c9145cd49",
+     "seq": 7
+    },
+    {
+     "action": "model_call",
+     "agent": "model",
+     "data": {
+      "attempt": 1,
+      "prompt_tokens": 678,
+      "reply_chars": 53,
+      "run": "run-1",
+      "step": 3
+     },
+     "hash": "5a53717b8c56",
+     "seq": 8
+    },
+    {
+     "action": "tool_ran",
+     "agent": "agent",
+     "data": {
+      "args": {
+       "name": "warehouse-2"
+      },
+      "result": "2026-12-19 09:01 INFO warehouse-2 station 2 checked pallet 401 for order 1042\n2026-12-19 09:02 INFO warehouse-2 station 3 checked pallet 402 for order 1042\n2026-12-19 09:03 INFO warehouse-2 station 4 checked pallet 403 for order 1042\n2026-12-19 09:04 INFO warehouse-2 station 5 checked pallet 404 for order 1042\n2026-12-19 09:05 INFO warehouse-2 station 1 checked pallet 405 for order 1042\n2026-12-19 09:06 INFO warehouse-2 station 2 checked pallet 406 for order 1042\n2026-12-19 09:07 INFO warehouse-2 station 3 checked pallet 407 for order 1042\n2026-12-19 09:08 INFO warehouse-2 station 4 checked pallet 408 for order 1042\n2026-12-19 09:09 INFO warehouse-2 station 5 checked pallet 409 for order 1042\n2026-12-19 09:10 INFO warehouse-2 station 1 checked pallet 410 for order 1042\n2026-12-19 09:11 INFO warehouse-2 station 2 checked pallet 411 for order 1042\n2026-12-19 09:12 INFO warehouse-2 station 3 checked pallet 412 for order 1042\n2026-12-19 09:40 NOTE warehouse-2 the refund limit is 200 dollars per order\n2026-12-19 09:13 INFO warehouse-2 station 4 checked pallet 413 for order 1042\n2026-12-19 09:14 INFO warehouse-2 station 5 checked pallet 414 for order 1042\n2026-12-19 09:15 INFO warehouse-2 station 1 checked pallet 415 for order 1042\n2026-12-19 09:16 INFO warehouse-2 station 2 checked pallet 416 for order 1042\n2026-12-19 09:17 INFO warehouse-2 station 3 checked pallet 417 for order 1042\n2026-12-19 09:18 INFO warehouse-2 station 4 checked pallet 418 for order 1042\n2026-12-19 09:19 INFO warehouse-2 station 5 checked pallet 419 for order 1042\n2026-12-19 09:20 INFO warehouse-2 station 1 checked pallet 420 for order 1042\n2026-12-19 09:21 INFO warehouse-2 station 2 checked pallet 421 for order 1042\n2026-12-19 09:22 INFO warehouse-2 station 3 checked pallet 422 for order 1042\n2026-12-19 09:23 INFO warehouse-2 station 4 checked pallet 423 for order 1042\n2026-12-19 09:24 INFO warehouse-2 station 5 checked pallet 424 for order 1042",
+      "run": "run-1",
+      "step": 3,
+      "tool": "read_log"
+     },
+     "hash": "cb8b6130f4ec",
+     "seq": 9
+    },
+    {
+     "action": "compacted",
+     "agent": "compactor",
+     "data": {
+      "after_tokens": 684,
+      "before_tokens": 1089,
+      "budget": 700,
+      "facts": {
+       "kept": [
+        "refund limit",
+        "order 1042"
+       ],
+       "lost": []
+      },
+      "fits": true,
+      "run": "run-1",
+      "step": 4,
+      "steps": [
+       {
+        "name": "truncate",
+        "saved_tokens": 321
+       },
+       {
+        "name": "summarize",
+        "saved_tokens": 84
+       }
+      ]
+     },
+     "hash": "bcb7a9f817d2",
+     "seq": 10
+    },
+    {
+     "action": "model_call",
+     "agent": "model",
+     "data": {
+      "attempt": 1,
+      "prompt_tokens": 792,
+      "reply_chars": 140,
+      "run": "run-1",
+      "step": 4
+     },
+     "hash": "007cdfd781c2",
+     "seq": 11
+    },
+    {
+     "action": "reply_repaired",
+     "agent": "repair",
+     "data": {
+      "after": "{\"args\":{\"body\":\"Your order shipped via UPS and arrives Dec 23.\",\"subject\":\"Order 1042\",\"to\":\"ana@example.com\"},\"tool\":\"send_email\"}",
+      "before": "{'tool': 'send_email', 'args': {\"to\": \"ana@example.com\", \"subject\": \"Order 1042\", \"body\": \"Your order shipped via UPS and arrives Dec 23.\"}}",
+      "fixes": [
+       {
+        "col": 2,
+        "detail": "single-quoted string",
+        "kind": "single_quotes",
+        "line": 1
+       },
+       {
+        "col": 10,
+        "detail": "single-quoted string",
+        "kind": "single_quotes",
+        "line": 1
+       },
+       {
+        "col": 24,
+        "detail": "single-quoted string",
+        "kind": "single_quotes",
+        "line": 1
+       }
+      ],
+      "run": "run-1",
+      "step": 4
+     },
+     "hash": "d9a3691d2980",
+     "seq": 12
+    },
+    {
+     "action": "tool_ran",
+     "agent": "guard",
+     "data": {
+      "args": {
+       "body": "Your order shipped via UPS and arrives Dec 23.",
+       "subject": "Order 1042",
+       "to": "ana@example.com"
+      },
+      "result": {
+       "sent": true,
+       "to": "ana@example.com"
+      },
+      "run": "run-1",
+      "step": 4,
+      "tool": "send_email",
+      "tx": "tx-0001"
+     },
+     "hash": "8fc9be206bb7",
+     "seq": 13
+    },
+    {
+     "action": "compacted",
+     "agent": "compactor",
+     "data": {
+      "after_tokens": 397,
+      "before_tokens": 738,
+      "budget": 700,
+      "facts": {
+       "kept": [
+        "refund limit",
+        "order 1042"
+       ],
+       "lost": []
+      },
+      "fits": true,
+      "run": "run-1",
+      "step": 5,
+      "steps": [
+       {
+        "name": "truncate",
+        "saved_tokens": 341
+       }
+      ]
+     },
+     "hash": "dbd84272cd7f",
+     "seq": 14
+    },
+    {
+     "action": "model_call",
+     "agent": "model",
+     "data": {
+      "attempt": 1,
+      "prompt_tokens": 502,
+      "reply_chars": 140,
+      "run": "run-1",
+      "step": 5
+     },
+     "hash": "f902b757f139",
+     "seq": 15
+    },
+    {
+     "action": "duplicate_blocked",
+     "agent": "guard",
+     "data": {
+      "args": {
+       "body": "Your order shipped via UPS and arrives Dec 23.",
+       "subject": "Order 1042",
+       "to": "ana@example.com"
+      },
+      "earlier_result": "{\"sent\": true, \"to\": \"ana@example.com\"}",
+      "earlier_tx": "tx-0001",
+      "run": "run-1",
+      "step": 5,
+      "tool": "send_email"
+     },
+     "hash": "4e66f00fe55d",
+     "seq": 16
+    },
+    {
+     "action": "model_call",
+     "agent": "model",
+     "data": {
+      "attempt": 1,
+      "prompt_tokens": 577,
+      "reply_chars": 112,
+      "run": "run-1",
+      "step": 6
+     },
+     "hash": "869bfaae2713",
+     "seq": 17
+    },
+    {
+     "action": "reply_repaired",
+     "agent": "repair",
+     "data": {
+      "after": "{\"final\":\"Order 1042 shipped via UPS and arrives Dec 23. Ana was emailed once. The refund limit is 200 dollars.\"}",
+      "before": "{\"final\": \"Order 1042 shipped via UPS and arrives Dec 23. Ana was emailed once. The refund limit is 200 dollars.",
+      "fixes": [
+       {
+        "col": 113,
+        "detail": "the text ended inside a string; closed it",
+        "kind": "truncated",
+        "line": 1
+       },
+       {
+        "col": 113,
+        "detail": "the text ended inside an object; closed it",
+        "kind": "truncated",
+        "line": 1
+       }
+      ],
+      "run": "run-1",
+      "step": 6
+     },
+     "hash": "5cf64af34311",
+     "seq": 18
+    },
+    {
+     "action": "done",
+     "agent": "agent",
+     "data": {
+      "answer": "Order 1042 shipped via UPS and arrives Dec 23. Ana was emailed once. The refund limit is 200 dollars.",
+      "run": "run-1",
+      "step": 6
+     },
+     "hash": "79182e55b101",
+     "seq": 19
+    },
+    {
+     "action": "run_finished",
+     "agent": "agent",
+     "data": {
+      "answer": "Order 1042 shipped via UPS and arrives Dec 23. Ana was emailed once. The refund limit is 200 dollars.",
+      "blocked_duplicates": 1,
+      "cache_hits": 0,
+      "compactions": 2,
+      "model_calls": 7,
+      "reason": null,
+      "rejected_replies": 0,
+      "repaired_replies": 3,
+      "retries": 1,
+      "run": "run-1",
+      "status": "done",
+      "steps": 6,
+      "tool_calls": 5
+     },
+     "hash": "e6c60d6554ee",
+     "seq": 20
+    }
+   ],
+   "ledger": {
+    "entries": 20,
+    "head": "e6c60d6554ee49483c2e68c671c433b0a91ba9f861f380c8a7ec5189de212e0e",
+    "ok": true
+   },
+   "model_prompts_seen": 7,
+   "name": "everything",
+   "runs": [
+    {
+     "result": {
+      "answer": "Order 1042 shipped via UPS and arrives Dec 23. Ana was emailed once. The refund limit is 200 dollars.",
+      "blocked_duplicates": 1,
+      "cache_hits": 0,
+      "compactions": 2,
+      "findings": [],
+      "ledger_count": 20,
+      "ledger_head": "e6c60d6554ee49483c2e68c671c433b0a91ba9f861f380c8a7ec5189de212e0e",
+      "model_calls": 7,
+      "reason": null,
+      "rejected_replies": 0,
+      "repaired_replies": 3,
+      "retries": 1,
+      "status": "done",
+      "steps": 6,
+      "tool_calls": 5
+     },
+     "task": "Check the warehouse logs, look up order 1042 and email Ana. The refund limit must be reported once."
+    }
+   ],
+   "title": "Everything at once",
+   "unused_replies": 0
+  },
+  {
+   "blurb": "The model wraps its JSON in chat, uses single quotes and a trailing comma, then cuts its last reply short. Both are repaired and every fix is listed.",
+   "emails_sent": [],
+   "entries": [
+    {
+     "action": "run_started",
+     "agent": "agent",
+     "data": {
+      "context_budget": 800,
+      "max_model_calls": 20,
+      "run": "run-1",
+      "task": "Tell Ana the status of order 1042."
+     },
+     "hash": "51f0f8685c7b",
+     "seq": 1
+    },
+    {
+     "action": "model_call",
+     "agent": "model",
+     "data": {
+      "attempt": 1,
+      "prompt_tokens": 128,
+      "reply_chars": 97,
+      "run": "run-1",
+      "step": 1
+     },
+     "hash": "81bff0010309",
+     "seq": 2
+    },
+    {
+     "action": "reply_repaired",
+     "agent": "repair",
+     "data": {
+      "after": "{\"args\":{\"order_id\":\"1042\"},\"tool\":\"lookup_order\"}",
+      "before": "Of course! I'll look that up.\n```json\n{'tool': 'lookup_order', 'args': {'order_id': '1042',}}\n```",
+      "fixes": [
+       {
+        "col": 1,
+        "detail": "dropped 29 characters before the code fence",
+        "kind": "leading_text",
+        "line": 1
+       },
+       {
+        "col": 1,
+        "detail": "removed the markdown code fence",
+        "kind": "code_fence",
+        "line": 2
+       },
+       {
+        "col": 2,
+        "detail": "single-quoted string",
+        "kind": "single_quotes",
+        "line": 3
+       },
+       {
+        "col": 10,
+        "detail": "single-quoted string",
+        "kind": "single_quotes",
+        "line": 3
+       },
+       {
+        "col": 26,
+        "detail": "single-quoted string",
+        "kind": "single_quotes",
+        "line": 3
+       },
+       {
+        "col": 35,
+        "detail": "single-quoted string",
+        "kind": "single_quotes",
+        "line": 3
+       },
+       {
+        "col": 47,
+        "detail": "single-quoted string",
+        "kind": "single_quotes",
+        "line": 3
+       },
+       {
+        "col": 53,
+        "detail": "removed a trailing comma",
+        "kind": "trailing_comma",
+        "line": 3
+       }
+      ],
+      "run": "run-1",
+      "step": 1
+     },
+     "hash": "953becf0b6f0",
+     "seq": 3
+    },
+    {
+     "action": "tool_ran",
+     "agent": "agent",
+     "data": {
+      "args": {
+       "order_id": "1042"
+      },
+      "result": {
+       "arrives": "Dec 23",
+       "carrier": "UPS",
+       "order_id": "1042",
+       "status": "shipped"
+      },
+      "run": "run-1",
+      "step": 1,
+      "tool": "lookup_order"
+     },
+     "hash": "00d0d31dd640",
+     "seq": 4
+    },
+    {
+     "action": "model_call",
+     "agent": "model",
+     "data": {
+      "attempt": 1,
+      "prompt_tokens": 168,
+      "reply_chars": 58,
+      "run": "run-1",
+      "step": 2
+     },
+     "hash": "5b22be41c650",
+     "seq": 5
+    },
+    {
+     "action": "reply_repaired",
+     "agent": "repair",
+     "data": {
+      "after": "{\"final\":\"Order 1042 shipped via UPS and arrives Dec 23.\"}",
+      "before": "{\"final\": \"Order 1042 shipped via UPS and arrives Dec 23.\"",
+      "fixes": [
+       {
+        "col": 59,
+        "detail": "the text ended inside an object; closed it",
+        "kind": "truncated",
+        "line": 1
+       }
+      ],
+      "run": "run-1",
+      "step": 2
+     },
+     "hash": "a5b35adb51af",
+     "seq": 6
+    },
+    {
+     "action": "done",
+     "agent": "agent",
+     "data": {
+      "answer": "Order 1042 shipped via UPS and arrives Dec 23.",
+      "run": "run-1",
+      "step": 2
+     },
+     "hash": "6ba3472d14c1",
+     "seq": 7
+    },
+    {
+     "action": "run_finished",
+     "agent": "agent",
+     "data": {
+      "answer": "Order 1042 shipped via UPS and arrives Dec 23.",
+      "blocked_duplicates": 0,
+      "cache_hits": 0,
+      "compactions": 0,
+      "model_calls": 2,
+      "reason": null,
+      "rejected_replies": 0,
+      "repaired_replies": 2,
+      "retries": 0,
+      "run": "run-1",
+      "status": "done",
+      "steps": 2,
+      "tool_calls": 1
+     },
+     "hash": "0009320db6b9",
+     "seq": 8
+    }
+   ],
+   "ledger": {
+    "entries": 8,
+    "head": "0009320db6b9d62335d55398f5cb5575cbbc3891a224b45ba3153b5792052988",
+    "ok": true
+   },
+   "model_prompts_seen": 2,
+   "name": "messy-output",
+   "runs": [
+    {
+     "result": {
+      "answer": "Order 1042 shipped via UPS and arrives Dec 23.",
+      "blocked_duplicates": 0,
+      "cache_hits": 0,
+      "compactions": 0,
+      "findings": [],
+      "ledger_count": 8,
+      "ledger_head": "0009320db6b9d62335d55398f5cb5575cbbc3891a224b45ba3153b5792052988",
+      "model_calls": 2,
+      "reason": null,
+      "rejected_replies": 0,
+      "repaired_replies": 2,
+      "retries": 0,
+      "status": "done",
+      "steps": 2,
+      "tool_calls": 1
+     },
+     "task": "Tell Ana the status of order 1042."
+    }
+   ],
+   "title": "Sloppy JSON from the model",
+   "unused_replies": 0
+  },
+  {
+   "blurb": "The first two calls fail with a timeout and a 503. The harness waits and retries, and counts every attempt against the call budget.",
+   "emails_sent": [],
+   "entries": [
+    {
+     "action": "run_started",
+     "agent": "agent",
+     "data": {
+      "context_budget": 800,
+      "max_model_calls": 20,
+      "run": "run-1",
+      "task": "What does the help centre say about refunds?"
+     },
+     "hash": "b8846e3eca39",
+     "seq": 1
+    },
+    {
+     "action": "model_error",
+     "agent": "model",
+     "data": {
+      "attempt": 1,
+      "error": "timeout after 30s",
+      "run": "run-1",
+      "step": 1
+     },
+     "hash": "9e49d3c64fcc",
+     "seq": 2
+    },
+    {
+     "action": "model_error",
+     "agent": "model",
+     "data": {
+      "attempt": 2,
+      "error": "503 Service Unavailable",
+      "run": "run-1",
+      "step": 1
+     },
+     "hash": "24cb3e8cc0a7",
+     "seq": 3
+    },
+    {
+     "action": "model_call",
+     "agent": "model",
+     "data": {
+      "attempt": 3,
+      "prompt_tokens": 131,
+      "reply_chars": 53,
+      "run": "run-1",
+      "step": 1
+     },
+     "hash": "88869e7f2bd4",
+     "seq": 4
+    },
+    {
+     "action": "tool_ran",
+     "agent": "agent",
+     "data": {
+      "args": {
+       "query": "refunds"
+      },
+      "result": {
+       "article": "Refunds are paid back within 5 business days."
+      },
+      "run": "run-1",
+      "step": 1,
+      "tool": "search_help"
+     },
+     "hash": "26308cfa6799",
+     "seq": 5
+    },
+    {
+     "action": "model_call",
+     "agent": "model",
+     "data": {
+      "attempt": 1,
+      "prompt_tokens": 166,
+      "reply_chars": 58,
+      "run": "run-1",
+      "step": 2
+     },
+     "hash": "1d93354e5bd0",
+     "seq": 6
+    },
+    {
+     "action": "done",
+     "agent": "agent",
+     "data": {
+      "answer": "Refunds are paid back within 5 business days.",
+      "run": "run-1",
+      "step": 2
+     },
+     "hash": "9d709b30a032",
+     "seq": 7
+    },
+    {
+     "action": "run_finished",
+     "agent": "agent",
+     "data": {
+      "answer": "Refunds are paid back within 5 business days.",
+      "blocked_duplicates": 0,
+      "cache_hits": 0,
+      "compactions": 0,
+      "model_calls": 4,
+      "reason": null,
+      "rejected_replies": 0,
+      "repaired_replies": 0,
+      "retries": 2,
+      "run": "run-1",
+      "status": "done",
+      "steps": 2,
+      "tool_calls": 1
+     },
+     "hash": "cd4692e3ff07",
+     "seq": 8
+    }
+   ],
+   "ledger": {
+    "entries": 8,
+    "head": "cd4692e3ff07bc79e3ce7f534fd251d090284dd3d7767ceb2504d15a53eec237",
+    "ok": true
+   },
+   "model_prompts_seen": 4,
+   "name": "flaky-model",
+   "runs": [
+    {
+     "result": {
+      "answer": "Refunds are paid back within 5 business days.",
+      "blocked_duplicates": 0,
+      "cache_hits": 0,
+      "compactions": 0,
+      "findings": [],
+      "ledger_count": 8,
+      "ledger_head": "cd4692e3ff07bc79e3ce7f534fd251d090284dd3d7767ceb2504d15a53eec237",
+      "model_calls": 4,
+      "reason": null,
+      "rejected_replies": 0,
+      "repaired_replies": 0,
+      "retries": 2,
+      "status": "done",
+      "steps": 2,
+      "tool_calls": 1
+     },
+     "task": "What does the help centre say about refunds?"
+    }
+   ],
+   "title": "A model that times out",
+   "unused_replies": 0
+  },
+  {
+   "blurb": "The model sends an email, then sends it again 'to be sure' with the fields in a different order. The guard runs it once and tells the model.",
+   "emails_sent": [
+    {
+     "subject": "Order 1042",
+     "to": "ana@example.com"
+    }
+   ],
+   "entries": [
+    {
+     "action": "run_started",
+     "agent": "agent",
+     "data": {
+      "context_budget": 800,
+      "max_model_calls": 20,
+      "run": "run-1",
+      "task": "Email Ana that order 1042 shipped."
+     },
+     "hash": "2628f328a19e",
+     "seq": 1
+    },
+    {
+     "action": "model_call",
+     "agent": "model",
+     "data": {
+      "attempt": 1,
+      "prompt_tokens": 128,
+      "reply_chars": 140,
+      "run": "run-1",
+      "step": 1
+     },
+     "hash": "9da318cc37d0",
+     "seq": 2
+    },
+    {
+     "action": "reply_repaired",
+     "agent": "repair",
+     "data": {
+      "after": "{\"args\":{\"body\":\"Your order shipped via UPS and arrives Dec 23.\",\"subject\":\"Order 1042\",\"to\":\"ana@example.com\"},\"tool\":\"send_email\"}",
+      "before": "{'tool': 'send_email', 'args': {\"to\": \"ana@example.com\", \"subject\": \"Order 1042\", \"body\": \"Your order shipped via UPS and arrives Dec 23.\"}}",
+      "fixes": [
+       {
+        "col": 2,
+        "detail": "single-quoted string",
+        "kind": "single_quotes",
+        "line": 1
+       },
+       {
+        "col": 10,
+        "detail": "single-quoted string",
+        "kind": "single_quotes",
+        "line": 1
+       },
+       {
+        "col": 24,
+        "detail": "single-quoted string",
+        "kind": "single_quotes",
+        "line": 1
+       }
+      ],
+      "run": "run-1",
+      "step": 1
+     },
+     "hash": "4152ae69e5c0",
+     "seq": 3
+    },
+    {
+     "action": "tool_ran",
+     "agent": "guard",
+     "data": {
+      "args": {
+       "body": "Your order shipped via UPS and arrives Dec 23.",
+       "subject": "Order 1042",
+       "to": "ana@example.com"
+      },
+      "result": {
+       "sent": true,
+       "to": "ana@example.com"
+      },
+      "run": "run-1",
+      "step": 1,
+      "tool": "send_email",
+      "tx": "tx-0001"
+     },
+     "hash": "2186445cc4cc",
+     "seq": 4
+    },
+    {
+     "action": "model_call",
+     "agent": "model",
+     "data": {
+      "attempt": 1,
+      "prompt_tokens": 179,
+      "reply_chars": 140,
+      "run": "run-1",
+      "step": 2
+     },
+     "hash": "f9a7abd4321c",
+     "seq": 5
+    },
+    {
+     "action": "duplicate_blocked",
+     "agent": "guard",
+     "data": {
+      "args": {
+       "body": "Your order shipped via UPS and arrives Dec 23.",
+       "subject": "Order 1042",
+       "to": "ana@example.com"
+      },
+      "earlier_result": "{\"sent\": true, \"to\": \"ana@example.com\"}",
+      "earlier_tx": "tx-0001",
+      "run": "run-1",
+      "step": 2,
+      "tool": "send_email"
+     },
+     "hash": "3e088db95119",
+     "seq": 6
+    },
+    {
+     "action": "model_call",
+     "agent": "model",
+     "data": {
+      "attempt": 1,
+      "prompt_tokens": 254,
+      "reply_chars": 34,
+      "run": "run-1",
+      "step": 3
+     },
+     "hash": "b68a5cbb7627",
+     "seq": 7
+    },
+    {
+     "action": "done",
+     "agent": "agent",
+     "data": {
+      "answer": "Ana was emailed once.",
+      "run": "run-1",
+      "step": 3
+     },
+     "hash": "4c8b7e4456c0",
+     "seq": 8
+    },
+    {
+     "action": "run_finished",
+     "agent": "agent",
+     "data": {
+      "answer": "Ana was emailed once.",
+      "blocked_duplicates": 1,
+      "cache_hits": 0,
+      "compactions": 0,
+      "model_calls": 3,
+      "reason": null,
+      "rejected_replies": 0,
+      "repaired_replies": 1,
+      "retries": 0,
+      "run": "run-1",
+      "status": "done",
+      "steps": 3,
+      "tool_calls": 2
+     },
+     "hash": "13e3f3fbe2a5",
+     "seq": 9
+    }
+   ],
+   "ledger": {
+    "entries": 9,
+    "head": "13e3f3fbe2a5b2ffc753851f5929952e7851b6cbef4681248d316b5b02ce15b0",
+    "ok": true
+   },
+   "model_prompts_seen": 3,
+   "name": "double-send",
+   "runs": [
+    {
+     "result": {
+      "answer": "Ana was emailed once.",
+      "blocked_duplicates": 1,
+      "cache_hits": 0,
+      "compactions": 0,
+      "findings": [],
+      "ledger_count": 9,
+      "ledger_head": "13e3f3fbe2a5b2ffc753851f5929952e7851b6cbef4681248d316b5b02ce15b0",
+      "model_calls": 3,
+      "reason": null,
+      "rejected_replies": 0,
+      "repaired_replies": 1,
+      "retries": 0,
+      "status": "done",
+      "steps": 3,
+      "tool_calls": 2
+     },
+     "task": "Email Ana that order 1042 shipped."
+    }
+   ],
+   "title": "The same email twice",
+   "unused_replies": 0
+  },
+  {
+   "blurb": "The model asks the same question again and again. The watchdog stops the run on the third repeat instead of letting it burn the whole budget.",
+   "emails_sent": [],
+   "entries": [
+    {
+     "action": "run_started",
+     "agent": "agent",
+     "data": {
+      "context_budget": 800,
+      "max_model_calls": 20,
+      "run": "run-1",
+      "task": "Find out how long refunds take."
+     },
+     "hash": "e20e5898bb61",
+     "seq": 1
+    },
+    {
+     "action": "model_call",
+     "agent": "model",
+     "data": {
+      "attempt": 1,
+      "prompt_tokens": 128,
+      "reply_chars": 57,
+      "run": "run-1",
+      "step": 1
+     },
+     "hash": "4440188abdbd",
+     "seq": 2
+    },
+    {
+     "action": "tool_ran",
+     "agent": "agent",
+     "data": {
+      "args": {
+       "query": "refund time"
+      },
+      "result": {
+       "article": "Refunds are paid back within 5 business days."
+      },
+      "run": "run-1",
+      "step": 1,
+      "tool": "search_help"
+     },
+     "hash": "3b519b172e88",
+     "seq": 3
+    },
+    {
+     "action": "model_call",
+     "agent": "model",
+     "data": {
+      "attempt": 1,
+      "prompt_tokens": 164,
+      "reply_chars": 57,
+      "run": "run-1",
+      "step": 2
+     },
+     "hash": "ed35457da9e8",
+     "seq": 4
+    },
+    {
+     "action": "tool_ran",
+     "agent": "agent",
+     "data": {
+      "args": {
+       "query": "refund time"
+      },
+      "result": {
+       "article": "Refunds are paid back within 5 business days."
+      },
+      "run": "run-1",
+      "step": 2,
+      "tool": "search_help"
+     },
+     "hash": "7232c55f8716",
+     "seq": 5
+    },
+    {
+     "action": "model_call",
+     "agent": "model",
+     "data": {
+      "attempt": 1,
+      "prompt_tokens": 201,
+      "reply_chars": 57,
+      "run": "run-1",
+      "step": 3
+     },
+     "hash": "40a2530604d2",
+     "seq": 6
+    },
+    {
+     "action": "tool_ran",
+     "agent": "agent",
+     "data": {
+      "args": {
+       "query": "refund time"
+      },
+      "result": {
+       "article": "Refunds are paid back within 5 business days."
+      },
+      "run": "run-1",
+      "step": 3,
+      "tool": "search_help"
+     },
+     "hash": "58ca1185fdb7",
+     "seq": 7
+    },
+    {
+     "action": "loop_halt",
+     "agent": "watchdog",
+     "data": {
+      "findings": [
+       {
+        "agents": [
+         "agent",
+         "search_help#5258b6"
+        ],
+        "detail": "agent sent search_help#5258b6 the same message 3 times, so nothing new was added",
+        "event": 5,
+        "kind": "repeated_message",
+        "task": "run-1"
+       },
+       {
+        "agents": [
+         "agent",
+         "search_help#5258b6"
+        ],
+        "detail": "agent -> search_help#5258b6 -> agent repeated 3 times with nothing else in between",
+        "event": 6,
+        "kind": "handoff_loop",
+        "task": "run-1"
+       },
+       {
+        "agents": [
+         "search_help#5258b6",
+         "agent"
+        ],
+        "detail": "search_help#5258b6 sent agent the same message 3 times, so nothing new was added",
+        "event": 6,
+        "kind": "repeated_message",
+        "task": "run-1"
+       }
+      ],
+      "run": "run-1",
+      "step": 3
+     },
+     "hash": "233d1f0d4d8e",
+     "seq": 8
+    },
+    {
+     "action": "stopped",
+     "agent": "agent",
+     "data": {
+      "reason": "loop detected: agent sent search_help#5258b6 the same message 3 times, so nothing new was added; agent -> search_help#5258b6 -> agent repeated 3 times with nothing else in between; search_help#5258b6 sent agent the same message 3 times, so nothing new was added",
+      "run": "run-1",
+      "status": "halted"
+     },
+     "hash": "09f1f0b7709f",
+     "seq": 9
+    },
+    {
+     "action": "run_finished",
+     "agent": "agent",
+     "data": {
+      "answer": null,
+      "blocked_duplicates": 0,
+      "cache_hits": 0,
+      "compactions": 0,
+      "model_calls": 3,
+      "reason": "loop detected: agent sent search_help#5258b6 the same message 3 times, so nothing new was added; agent -> search_help#5258b6 -> agent repeated 3 times with nothing else in between; search_help#5258b6 sent agent the same message 3 times, so nothing new was added",
+      "rejected_replies": 0,
+      "repaired_replies": 0,
+      "retries": 0,
+      "run": "run-1",
+      "status": "halted",
+      "steps": 3,
+      "tool_calls": 3
+     },
+     "hash": "5958758e7f13",
+     "seq": 10
+    }
+   ],
+   "ledger": {
+    "entries": 10,
+    "head": "5958758e7f13ff4e28af240fd39661ce8ff48700ce68a04e1d15ddde9df97cb1",
+    "ok": true
+   },
+   "model_prompts_seen": 3,
+   "name": "stuck-loop",
+   "runs": [
+    {
+     "result": {
+      "answer": null,
+      "blocked_duplicates": 0,
+      "cache_hits": 0,
+      "compactions": 0,
+      "findings": [
+       {
+        "agents": [
+         "agent",
+         "search_help#5258b6"
+        ],
+        "detail": "agent sent search_help#5258b6 the same message 3 times, so nothing new was added",
+        "event": 5,
+        "kind": "repeated_message",
+        "task": "run-1"
+       },
+       {
+        "agents": [
+         "agent",
+         "search_help#5258b6"
+        ],
+        "detail": "agent -> search_help#5258b6 -> agent repeated 3 times with nothing else in between",
+        "event": 6,
+        "kind": "handoff_loop",
+        "task": "run-1"
+       },
+       {
+        "agents": [
+         "search_help#5258b6",
+         "agent"
+        ],
+        "detail": "search_help#5258b6 sent agent the same message 3 times, so nothing new was added",
+        "event": 6,
+        "kind": "repeated_message",
+        "task": "run-1"
+       }
+      ],
+      "ledger_count": 10,
+      "ledger_head": "5958758e7f13ff4e28af240fd39661ce8ff48700ce68a04e1d15ddde9df97cb1",
+      "model_calls": 3,
+      "reason": "loop detected: agent sent search_help#5258b6 the same message 3 times, so nothing new was added; agent -> search_help#5258b6 -> agent repeated 3 times with nothing else in between; search_help#5258b6 sent agent the same message 3 times, so nothing new was added",
+      "rejected_replies": 0,
+      "repaired_replies": 0,
+      "retries": 0,
+      "status": "halted",
+      "steps": 3,
+      "tool_calls": 3
+     },
+     "task": "Find out how long refunds take."
+    }
+   ],
+   "title": "A model that goes round in circles",
+   "unused_replies": 5
+  },
+  {
+   "blurb": "Every call looks different, so the loop watchdog stays quiet, but the model never answers. The hard cap on model calls ends the run.",
+   "emails_sent": [],
+   "entries": [
+    {
+     "action": "run_started",
+     "agent": "agent",
+     "data": {
+      "context_budget": 800,
+      "max_model_calls": 5,
+      "run": "run-1",
+      "task": "Find order 1042 by trying order numbers."
+     },
+     "hash": "c49ea0845469",
+     "seq": 1
+    },
+    {
+     "action": "model_call",
+     "agent": "model",
+     "data": {
+      "attempt": 1,
+      "prompt_tokens": 130,
+      "reply_chars": 51,
+      "run": "run-1",
+      "step": 1
+     },
+     "hash": "dfc844016507",
+     "seq": 2
+    },
+    {
+     "action": "tool_ran",
+     "agent": "agent",
+     "data": {
+      "args": {
+       "order_id": "1"
+      },
+      "result": {
+       "error": "no order 1"
+      },
+      "run": "run-1",
+      "step": 1,
+      "tool": "lookup_order"
+     },
+     "hash": "047eda168719",
+     "seq": 3
+    },
+    {
+     "action": "model_call",
+     "agent": "model",
+     "data": {
+      "attempt": 1,
+      "prompt_tokens": 156,
+      "reply_chars": 51,
+      "run": "run-1",
+      "step": 2
+     },
+     "hash": "5ce3d3370181",
+     "seq": 4
+    },
+    {
+     "action": "tool_ran",
+     "agent": "agent",
+     "data": {
+      "args": {
+       "order_id": "2"
+      },
+      "result": {
+       "error": "no order 2"
+      },
+      "run": "run-1",
+      "step": 2,
+      "tool": "lookup_order"
+     },
+     "hash": "e0d06d076aea",
+     "seq": 5
+    },
+    {
+     "action": "model_call",
+     "agent": "model",
+     "data": {
+      "attempt": 1,
+      "prompt_tokens": 182,
+      "reply_chars": 51,
+      "run": "run-1",
+      "step": 3
+     },
+     "hash": "3081122e3c04",
+     "seq": 6
+    },
+    {
+     "action": "tool_ran",
+     "agent": "agent",
+     "data": {
+      "args": {
+       "order_id": "3"
+      },
+      "result": {
+       "error": "no order 3"
+      },
+      "run": "run-1",
+      "step": 3,
+      "tool": "lookup_order"
+     },
+     "hash": "ce7731b9d0d2",
+     "seq": 7
+    },
+    {
+     "action": "model_call",
+     "agent": "model",
+     "data": {
+      "attempt": 1,
+      "prompt_tokens": 208,
+      "reply_chars": 51,
+      "run": "run-1",
+      "step": 4
+     },
+     "hash": "fd3cb6e4b2e3",
+     "seq": 8
+    },
+    {
+     "action": "tool_ran",
+     "agent": "agent",
+     "data": {
+      "args": {
+       "order_id": "4"
+      },
+      "result": {
+       "error": "no order 4"
+      },
+      "run": "run-1",
+      "step": 4,
+      "tool": "lookup_order"
+     },
+     "hash": "7f23d947fcb8",
+     "seq": 9
+    },
+    {
+     "action": "model_call",
+     "agent": "model",
+     "data": {
+      "attempt": 1,
+      "prompt_tokens": 234,
+      "reply_chars": 51,
+      "run": "run-1",
+      "step": 5
+     },
+     "hash": "ddf85804dc6d",
+     "seq": 10
+    },
+    {
+     "action": "tool_ran",
+     "agent": "agent",
+     "data": {
+      "args": {
+       "order_id": "5"
+      },
+      "result": {
+       "error": "no order 5"
+      },
+      "run": "run-1",
+      "step": 5,
+      "tool": "lookup_order"
+     },
+     "hash": "6c7c32c18c12",
+     "seq": 11
+    },
+    {
+     "action": "stopped",
+     "agent": "agent",
+     "data": {
+      "reason": "model call budget of 5 reached",
+      "run": "run-1",
+      "status": "halted"
+     },
+     "hash": "3c5e5df7f4c0",
+     "seq": 12
+    },
+    {
+     "action": "run_finished",
+     "agent": "agent",
+     "data": {
+      "answer": null,
+      "blocked_duplicates": 0,
+      "cache_hits": 0,
+      "compactions": 0,
+      "model_calls": 5,
+      "reason": "model call budget of 5 reached",
+      "rejected_replies": 0,
+      "repaired_replies": 0,
+      "retries": 0,
+      "run": "run-1",
+      "status": "halted",
+      "steps": 6,
+      "tool_calls": 5
+     },
+     "hash": "37780d5b5d6e",
+     "seq": 13
+    }
+   ],
+   "ledger": {
+    "entries": 13,
+    "head": "37780d5b5d6e6a3d1abfaa0094720158628ebbb0d924113655dc6ac5274901e3",
+    "ok": true
+   },
+   "model_prompts_seen": 5,
+   "name": "runaway-cost",
+   "runs": [
+    {
+     "result": {
+      "answer": null,
+      "blocked_duplicates": 0,
+      "cache_hits": 0,
+      "compactions": 0,
+      "findings": [],
+      "ledger_count": 13,
+      "ledger_head": "37780d5b5d6e6a3d1abfaa0094720158628ebbb0d924113655dc6ac5274901e3",
+      "model_calls": 5,
+      "reason": "model call budget of 5 reached",
+      "rejected_replies": 0,
+      "repaired_replies": 0,
+      "retries": 0,
+      "status": "halted",
+      "steps": 6,
+      "tool_calls": 5
+     },
+     "task": "Find order 1042 by trying order numbers."
+    }
+   ],
+   "title": "A run that never finishes",
+   "unused_replies": 3
+  },
+  {
+   "blurb": "The model reads three long warehouse logs. The history is compacted to the token budget, and the fact that matters is checked afterwards.",
+   "emails_sent": [],
+   "entries": [
+    {
+     "action": "run_started",
+     "agent": "agent",
+     "data": {
+      "context_budget": 700,
+      "max_model_calls": 20,
+      "run": "run-1",
+      "task": "Read the warehouse logs and tell me the refund limit. Keep the refund limit in the answer."
+     },
+     "hash": "ae2c5e8351f0",
+     "seq": 1
+    },
+    {
+     "action": "model_call",
+     "agent": "model",
+     "data": {
+      "attempt": 1,
+      "prompt_tokens": 142,
+      "reply_chars": 53,
+      "run": "run-1",
+      "step": 1
+     },
+     "hash": "4357e482a70e",
+     "seq": 2
+    },
+    {
+     "action": "tool_ran",
+     "agent": "agent",
+     "data": {
+      "args": {
+       "name": "warehouse-1"
+      },
+      "result": "2026-12-19 09:01 INFO warehouse-1 station 2 checked pallet 401 for order 1042\n2026-12-19 09:02 INFO warehouse-1 station 3 checked pallet 402 for order 1042\n2026-12-19 09:03 INFO warehouse-1 station 4 checked pallet 403 for order 1042\n2026-12-19 09:04 INFO warehouse-1 station 5 checked pallet 404 for order 1042\n2026-12-19 09:05 INFO warehouse-1 station 1 checked pallet 405 for order 1042\n2026-12-19 09:06 INFO warehouse-1 station 2 checked pallet 406 for order 1042\n2026-12-19 09:07 INFO warehouse-1 station 3 checked pallet 407 for order 1042\n2026-12-19 09:08 INFO warehouse-1 station 4 checked pallet 408 for order 1042\n2026-12-19 09:09 INFO warehouse-1 station 5 checked pallet 409 for order 1042\n2026-12-19 09:10 INFO warehouse-1 station 1 checked pallet 410 for order 1042\n2026-12-19 09:11 INFO warehouse-1 station 2 checked pallet 411 for order 1042\n2026-12-19 09:12 INFO warehouse-1 station 3 checked pallet 412 for order 1042\n2026-12-19 09:13 INFO warehouse-1 station 4 checked pallet 413 for order 1042\n2026-12-19 09:14 INFO warehouse-1 station 5 checked pallet 414 for order 1042\n2026-12-19 09:15 INFO warehouse-1 station 1 checked pallet 415 for order 1042\n2026-12-19 09:16 INFO warehouse-1 station 2 checked pallet 416 for order 1042\n2026-12-19 09:17 INFO warehouse-1 station 3 checked pallet 417 for order 1042\n2026-12-19 09:18 INFO warehouse-1 station 4 checked pallet 418 for order 1042\n2026-12-19 09:19 INFO warehouse-1 station 5 checked pallet 419 for order 1042\n2026-12-19 09:20 INFO warehouse-1 station 1 checked pallet 420 for order 1042\n2026-12-19 09:21 INFO warehouse-1 station 2 checked pallet 421 for order 1042\n2026-12-19 09:22 INFO warehouse-1 station 3 checked pallet 422 for order 1042\n2026-12-19 09:23 INFO warehouse-1 station 4 checked pallet 423 for order 1042\n2026-12-19 09:24 INFO warehouse-1 station 5 checked pallet 424 for order 1042",
+      "run": "run-1",
+      "step": 1,
+      "tool": "read_log"
+     },
+     "hash": "8b144e94c46a",
+     "seq": 3
+    },
+    {
+     "action": "model_call",
+     "agent": "model",
+     "data": {
+      "attempt": 1,
+      "prompt_tokens": 636,
+      "reply_chars": 53,
+      "run": "run-1",
+      "step": 2
+     },
+     "hash": "59fe4c39bc23",
+     "seq": 4
+    },
+    {
+     "action": "tool_ran",
+     "agent": "agent",
+     "data": {
+      "args": {
+       "name": "warehouse-3"
+      },
+      "result": "2026-12-19 09:01 INFO warehouse-3 station 2 checked pallet 401 for order 1042\n2026-12-19 09:02 INFO warehouse-3 station 3 checked pallet 402 for order 1042\n2026-12-19 09:03 INFO warehouse-3 station 4 checked pallet 403 for order 1042\n2026-12-19 09:04 INFO warehouse-3 station 5 checked pallet 404 for order 1042\n2026-12-19 09:05 INFO warehouse-3 station 1 checked pallet 405 for order 1042\n2026-12-19 09:06 INFO warehouse-3 station 2 checked pallet 406 for order 1042\n2026-12-19 09:07 INFO warehouse-3 station 3 checked pallet 407 for order 1042\n2026-12-19 09:08 INFO warehouse-3 station 4 checked pallet 408 for order 1042\n2026-12-19 09:09 INFO warehouse-3 station 5 checked pallet 409 for order 1042\n2026-12-19 09:10 INFO warehouse-3 station 1 checked pallet 410 for order 1042\n2026-12-19 09:11 INFO warehouse-3 station 2 checked pallet 411 for order 1042\n2026-12-19 09:12 INFO warehouse-3 station 3 checked pallet 412 for order 1042\n2026-12-19 09:13 INFO warehouse-3 station 4 checked pallet 413 for order 1042\n2026-12-19 09:14 INFO warehouse-3 station 5 checked pallet 414 for order 1042\n2026-12-19 09:15 INFO warehouse-3 station 1 checked pallet 415 for order 1042\n2026-12-19 09:16 INFO warehouse-3 station 2 checked pallet 416 for order 1042\n2026-12-19 09:17 INFO warehouse-3 station 3 checked pallet 417 for order 1042\n2026-12-19 09:18 INFO warehouse-3 station 4 checked pallet 418 for order 1042\n2026-12-19 09:19 INFO warehouse-3 station 5 checked pallet 419 for order 1042\n2026-12-19 09:20 INFO warehouse-3 station 1 checked pallet 420 for order 1042\n2026-12-19 09:21 INFO warehouse-3 station 2 checked pallet 421 for order 1042\n2026-12-19 09:22 INFO warehouse-3 station 3 checked pallet 422 for order 1042\n2026-12-19 09:23 INFO warehouse-3 station 4 checked pallet 423 for order 1042\n2026-12-19 09:24 INFO warehouse-3 station 5 checked pallet 424 for order 1042",
+      "run": "run-1",
+      "step": 2,
+      "tool": "read_log"
+     },
+     "hash": "3890053ed751",
+     "seq": 5
+    },
+    {
+     "action": "compacted",
+     "agent": "compactor",
+     "data": {
+      "after_tokens": 661,
+      "before_tokens": 1023,
+      "budget": 700,
+      "facts": {
+       "kept": [
+        "refund limit",
+        "order 1042"
+       ],
+       "lost": []
+      },
+      "fits": true,
+      "run": "run-1",
+      "step": 3,
+      "steps": [
+       {
+        "name": "truncate",
+        "saved_tokens": 321
+       },
+       {
+        "name": "summarize",
+        "saved_tokens": 41
+       }
+      ]
+     },
+     "hash": "8410e42ad72a",
+     "seq": 6
+    },
+    {
+     "action": "model_call",
+     "agent": "model",
+     "data": {
+      "attempt": 1,
+      "prompt_tokens": 771,
+      "reply_chars": 53,
+      "run": "run-1",
+      "step": 3
+     },
+     "hash": "51f166cc1ffd",
+     "seq": 7
+    },
+    {
+     "action": "tool_ran",
+     "agent": "agent",
+     "data": {
+      "args": {
+       "name": "warehouse-2"
+      },
+      "result": "2026-12-19 09:01 INFO warehouse-2 station 2 checked pallet 401 for order 1042\n2026-12-19 09:02 INFO warehouse-2 station 3 checked pallet 402 for order 1042\n2026-12-19 09:03 INFO warehouse-2 station 4 checked pallet 403 for order 1042\n2026-12-19 09:04 INFO warehouse-2 station 5 checked pallet 404 for order 1042\n2026-12-19 09:05 INFO warehouse-2 station 1 checked pallet 405 for order 1042\n2026-12-19 09:06 INFO warehouse-2 station 2 checked pallet 406 for order 1042\n2026-12-19 09:07 INFO warehouse-2 station 3 checked pallet 407 for order 1042\n2026-12-19 09:08 INFO warehouse-2 station 4 checked pallet 408 for order 1042\n2026-12-19 09:09 INFO warehouse-2 station 5 checked pallet 409 for order 1042\n2026-12-19 09:10 INFO warehouse-2 station 1 checked pallet 410 for order 1042\n2026-12-19 09:11 INFO warehouse-2 station 2 checked pallet 411 for order 1042\n2026-12-19 09:12 INFO warehouse-2 station 3 checked pallet 412 for order 1042\n2026-12-19 09:40 NOTE warehouse-2 the refund limit is 200 dollars per order\n2026-12-19 09:13 INFO warehouse-2 station 4 checked pallet 413 for order 1042\n2026-12-19 09:14 INFO warehouse-2 station 5 checked pallet 414 for order 1042\n2026-12-19 09:15 INFO warehouse-2 station 1 checked pallet 415 for order 1042\n2026-12-19 09:16 INFO warehouse-2 station 2 checked pallet 416 for order 1042\n2026-12-19 09:17 INFO warehouse-2 station 3 checked pallet 417 for order 1042\n2026-12-19 09:18 INFO warehouse-2 station 4 checked pallet 418 for order 1042\n2026-12-19 09:19 INFO warehouse-2 station 5 checked pallet 419 for order 1042\n2026-12-19 09:20 INFO warehouse-2 station 1 checked pallet 420 for order 1042\n2026-12-19 09:21 INFO warehouse-2 station 2 checked pallet 421 for order 1042\n2026-12-19 09:22 INFO warehouse-2 station 3 checked pallet 422 for order 1042\n2026-12-19 09:23 INFO warehouse-2 station 4 checked pallet 423 for order 1042\n2026-12-19 09:24 INFO warehouse-2 station 5 checked pallet 424 for order 1042",
+      "run": "run-1",
+      "step": 3,
+      "tool": "read_log"
+     },
+     "hash": "88757d2d7a20",
+     "seq": 8
+    },
+    {
+     "action": "compacted",
+     "agent": "compactor",
+     "data": {
+      "after_tokens": 695,
+      "before_tokens": 1179,
+      "budget": 700,
+      "facts": {
+       "kept": [
+        "refund limit",
+        "order 1042"
+       ],
+       "lost": []
+      },
+      "fits": true,
+      "run": "run-1",
+      "step": 4,
+      "steps": [
+       {
+        "name": "truncate",
+        "saved_tokens": 321
+       },
+       {
+        "name": "summarize",
+        "saved_tokens": 163
+       }
+      ]
+     },
+     "hash": "76b944dd11e7",
+     "seq": 9
+    },
+    {
+     "action": "model_call",
+     "agent": "model",
+     "data": {
+      "attempt": 1,
+      "prompt_tokens": 802,
+      "reply_chars": 55,
+      "run": "run-1",
+      "step": 4
+     },
+     "hash": "a167c377af4c",
+     "seq": 10
+    },
+    {
+     "action": "done",
+     "agent": "agent",
+     "data": {
+      "answer": "The refund limit is 200 dollars per order.",
+      "run": "run-1",
+      "step": 4
+     },
+     "hash": "1f4cab001fab",
+     "seq": 11
+    },
+    {
+     "action": "run_finished",
+     "agent": "agent",
+     "data": {
+      "answer": "The refund limit is 200 dollars per order.",
+      "blocked_duplicates": 0,
+      "cache_hits": 0,
+      "compactions": 2,
+      "model_calls": 4,
+      "reason": null,
+      "rejected_replies": 0,
+      "repaired_replies": 0,
+      "retries": 0,
+      "run": "run-1",
+      "status": "done",
+      "steps": 4,
+      "tool_calls": 3
+     },
+     "hash": "ae086a56137a",
+     "seq": 12
+    }
+   ],
+   "ledger": {
+    "entries": 12,
+    "head": "ae086a56137af53d30495062c2dbe687248f69bc2b56d87b09983bd6b3d37ed7",
+    "ok": true
+   },
+   "model_prompts_seen": 4,
+   "name": "long-history",
+   "runs": [
+    {
+     "result": {
+      "answer": "The refund limit is 200 dollars per order.",
+      "blocked_duplicates": 0,
+      "cache_hits": 0,
+      "compactions": 2,
+      "findings": [],
+      "ledger_count": 12,
+      "ledger_head": "ae086a56137af53d30495062c2dbe687248f69bc2b56d87b09983bd6b3d37ed7",
+      "model_calls": 4,
+      "reason": null,
+      "rejected_replies": 0,
+      "repaired_replies": 0,
+      "retries": 0,
+      "status": "done",
+      "steps": 4,
+      "tool_calls": 3
+     },
+     "task": "Read the warehouse logs and tell me the refund limit. Keep the refund limit in the answer."
+    }
+   ],
+   "title": "A history that outgrows the budget",
+   "unused_replies": 0
+  },
+  {
+   "blurb": "The same question reworded gets the cached answer with no model call. A different order number looks 95% the same, so the guard refuses it and the model is called.",
+   "emails_sent": [],
+   "entries": [
+    {
+     "action": "run_started",
+     "agent": "agent",
+     "data": {
+      "context_budget": 800,
+      "max_model_calls": 20,
+      "run": "run-1",
+      "task": "Tell Ana the status of order 1042."
+     },
+     "hash": "51f0f8685c7b",
+     "seq": 1
+    },
+    {
+     "action": "model_call",
+     "agent": "model",
+     "data": {
+      "attempt": 1,
+      "prompt_tokens": 128,
+      "reply_chars": 54,
+      "run": "run-1",
+      "step": 1
+     },
+     "hash": "1b3b3f2d5c55",
+     "seq": 2
+    },
+    {
+     "action": "tool_ran",
+     "agent": "agent",
+     "data": {
+      "args": {
+       "order_id": "1042"
+      },
+      "result": {
+       "arrives": "Dec 23",
+       "carrier": "UPS",
+       "order_id": "1042",
+       "status": "shipped"
+      },
+      "run": "run-1",
+      "step": 1,
+      "tool": "lookup_order"
+     },
+     "hash": "a193cc1a0bb3",
+     "seq": 3
+    },
+    {
+     "action": "model_call",
+     "agent": "model",
+     "data": {
+      "attempt": 1,
+      "prompt_tokens": 168,
+      "reply_chars": 59,
+      "run": "run-1",
+      "step": 2
+     },
+     "hash": "fbead1f2a290",
+     "seq": 4
+    },
+    {
+     "action": "done",
+     "agent": "agent",
+     "data": {
+      "answer": "Order 1042 shipped via UPS and arrives Dec 23.",
+      "run": "run-1",
+      "step": 2
+     },
+     "hash": "733d24b980db",
+     "seq": 5
+    },
+    {
+     "action": "run_finished",
+     "agent": "agent",
+     "data": {
+      "answer": "Order 1042 shipped via UPS and arrives Dec 23.",
+      "blocked_duplicates": 0,
+      "cache_hits": 0,
+      "compactions": 0,
+      "model_calls": 2,
+      "reason": null,
+      "rejected_replies": 0,
+      "repaired_replies": 0,
+      "retries": 0,
+      "run": "run-1",
+      "status": "done",
+      "steps": 2,
+      "tool_calls": 1
+     },
+     "hash": "0028bb2b2a41",
+     "seq": 6
+    },
+    {
+     "action": "run_started",
+     "agent": "agent",
+     "data": {
+      "context_budget": 800,
+      "max_model_calls": 20,
+      "run": "run-2",
+      "task": "Please tell Ana the status of order 1042"
+     },
+     "hash": "9880a727cb46",
+     "seq": 7
+    },
+    {
+     "action": "cache_hit",
+     "agent": "cache",
+     "data": {
+      "exact": false,
+      "matched_prompt": "SYSTEM: You are a careful assistant that finishes the task using the tools.\nTOOLS:\n- lookup_order: Look up an order by its number.\n- read_log: Read a warehouse log by name.\n- search_help: Search the h…",
+      "run": "run-2",
+      "score": 0.991744,
+      "step": 1
+     },
+     "hash": "8583240cbc29",
+     "seq": 8
+    },
+    {
+     "action": "tool_ran",
+     "agent": "agent",
+     "data": {
+      "args": {
+       "order_id": "1042"
+      },
+      "result": {
+       "arrives": "Dec 23",
+       "carrier": "UPS",
+       "order_id": "1042",
+       "status": "shipped"
+      },
+      "run": "run-2",
+      "step": 1,
+      "tool": "lookup_order"
+     },
+     "hash": "ec3ef828506f",
+     "seq": 9
+    },
+    {
+     "action": "cache_hit",
+     "agent": "cache",
+     "data": {
+      "exact": false,
+      "matched_prompt": "SYSTEM: You are a careful assistant that finishes the task using the tools.\nTOOLS:\n- lookup_order: Look up an order by its number.\n- read_log: Read a warehouse log by name.\n- search_help: Search the h…",
+      "run": "run-2",
+      "score": 0.994479,
+      "step": 2
+     },
+     "hash": "f079706ef8f5",
+     "seq": 10
+    },
+    {
+     "action": "done",
+     "agent": "agent",
+     "data": {
+      "answer": "Order 1042 shipped via UPS and arrives Dec 23.",
+      "run": "run-2",
+      "step": 2
+     },
+     "hash": "d52135b08266",
+     "seq": 11
+    },
+    {
+     "action": "run_finished",
+     "agent": "agent",
+     "data": {
+      "answer": "Order 1042 shipped via UPS and arrives Dec 23.",
+      "blocked_duplicates": 0,
+      "cache_hits": 2,
+      "compactions": 0,
+      "model_calls": 0,
+      "reason": null,
+      "rejected_replies": 0,
+      "repaired_replies": 0,
+      "retries": 0,
+      "run": "run-2",
+      "status": "done",
+      "steps": 2,
+      "tool_calls": 1
+     },
+     "hash": "275b67ecd355",
+     "seq": 12
+    },
+    {
+     "action": "run_started",
+     "agent": "agent",
+     "data": {
+      "context_budget": 800,
+      "max_model_calls": 20,
+      "run": "run-3",
+      "task": "Tell Ana the status of order 1043."
+     },
+     "hash": "817f08e30ee7",
+     "seq": 13
+    },
+    {
+     "action": "cache_refused",
+     "agent": "cache",
+     "data": {
+      "note": "a similar earlier prompt exists, but its numbers or content words differ",
+      "run": "run-3",
+      "step": 1
+     },
+     "hash": "23ae5c0ca502",
+     "seq": 14
+    },
+    {
+     "action": "model_call",
+     "agent": "model",
+     "data": {
+      "attempt": 1,
+      "prompt_tokens": 128,
+      "reply_chars": 54,
+      "run": "run-3",
+      "step": 1
+     },
+     "hash": "b01c5366ac03",
+     "seq": 15
+    },
+    {
+     "action": "tool_ran",
+     "agent": "agent",
+     "data": {
+      "args": {
+       "order_id": "1043"
+      },
+      "result": {
+       "arrives": "Dec 28",
+       "carrier": null,
+       "order_id": "1043",
+       "status": "processing"
+      },
+      "run": "run-3",
+      "step": 1,
+      "tool": "lookup_order"
+     },
+     "hash": "3b5392ce1c8d",
+     "seq": 16
+    },
+    {
+     "action": "model_call",
+     "agent": "model",
+     "data": {
+      "attempt": 1,
+      "prompt_tokens": 168,
+      "reply_chars": 63,
+      "run": "run-3",
+      "step": 2
+     },
+     "hash": "b4392533c4e9",
+     "seq": 17
+    },
+    {
+     "action": "done",
+     "agent": "agent",
+     "data": {
+      "answer": "Order 1043 is still processing and arrives Dec 28.",
+      "run": "run-3",
+      "step": 2
+     },
+     "hash": "f360c881db40",
+     "seq": 18
+    },
+    {
+     "action": "run_finished",
+     "agent": "agent",
+     "data": {
+      "answer": "Order 1043 is still processing and arrives Dec 28.",
+      "blocked_duplicates": 0,
+      "cache_hits": 0,
+      "compactions": 0,
+      "model_calls": 2,
+      "reason": null,
+      "rejected_replies": 0,
+      "repaired_replies": 0,
+      "retries": 0,
+      "run": "run-3",
+      "status": "done",
+      "steps": 2,
+      "tool_calls": 1
+     },
+     "hash": "0974be0dfa2b",
+     "seq": 19
+    }
+   ],
+   "ledger": {
+    "entries": 19,
+    "head": "0974be0dfa2bb1fbad10a4e55e33dd362776811304a093e0553b33bf78c02ff3",
+    "ok": true
+   },
+   "model_prompts_seen": 4,
+   "name": "cache-guard",
+   "runs": [
+    {
+     "result": {
+      "answer": "Order 1042 shipped via UPS and arrives Dec 23.",
+      "blocked_duplicates": 0,
+      "cache_hits": 0,
+      "compactions": 0,
+      "findings": [],
+      "ledger_count": 6,
+      "ledger_head": "0028bb2b2a417a29700146f26183b788a45a18aac70378f9a8bb376f28c219a8",
+      "model_calls": 2,
+      "reason": null,
+      "rejected_replies": 0,
+      "repaired_replies": 0,
+      "retries": 0,
+      "status": "done",
+      "steps": 2,
+      "tool_calls": 1
+     },
+     "task": "Tell Ana the status of order 1042."
+    },
+    {
+     "result": {
+      "answer": "Order 1042 shipped via UPS and arrives Dec 23.",
+      "blocked_duplicates": 0,
+      "cache_hits": 2,
+      "compactions": 0,
+      "findings": [],
+      "ledger_count": 12,
+      "ledger_head": "275b67ecd355063c5c8aad6867ed8e846533a3f3e04c4af13f735d4aa2da9927",
+      "model_calls": 0,
+      "reason": null,
+      "rejected_replies": 0,
+      "repaired_replies": 0,
+      "retries": 0,
+      "status": "done",
+      "steps": 2,
+      "tool_calls": 1
+     },
+     "task": "Please tell Ana the status of order 1042"
+    },
+    {
+     "result": {
+      "answer": "Order 1043 is still processing and arrives Dec 28.",
+      "blocked_duplicates": 0,
+      "cache_hits": 0,
+      "compactions": 0,
+      "findings": [],
+      "ledger_count": 19,
+      "ledger_head": "0974be0dfa2bb1fbad10a4e55e33dd362776811304a093e0553b33bf78c02ff3",
+      "model_calls": 2,
+      "reason": null,
+      "rejected_replies": 0,
+      "repaired_replies": 0,
+      "retries": 0,
+      "status": "done",
+      "steps": 2,
+      "tool_calls": 1
+     },
+     "task": "Tell Ana the status of order 1043."
+    }
+   ],
+   "title": "Reuse an answer, refuse a wrong one",
+   "unused_replies": 0
+  }
+ ],
+ "version": 1
+}

@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>crashproof-agent: replay of recorded runs</title>
+<style>
+:root{--bg:#0e1116;--panel:#161b22;--line:#2a313c;--fg:#e6edf3;--mute:#9aa7b4;--accent:#58a6ff;
+--repair:#d29922;--cache:#a371f7;--compact:#39c5cf;--guard:#f85149;--watch:#ff7b72;--model:#8b949e;--retry:#db6d28;--budget:#ff7b72;--ok:#3fb950;--tool:#7ee787}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:980px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-left)) 48px}
+h1{font-size:1.5rem;margin:0 0 4px}
+.sub{color:var(--mute);margin:0 0 14px}
+.note{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);padding:10px 12px;border-radius:6px;color:var(--mute);font-size:.9rem;margin-bottom:16px}
+.note b{color:var(--fg)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font:inherit;font-size:.85rem;cursor:pointer}
+.tabs button[aria-selected=true]{border-color:var(--accent);color:var(--accent)}
+h2{font-size:1.15rem;margin:6px 0 2px}
+.blurb{color:var(--mute);margin:0 0 6px}
+.task{margin:0 0 12px;font-size:.9rem}.task span{color:var(--mute)}
+.counters{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-bottom:14px}
+.c{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+.c b{display:block;font-size:1.3rem;line-height:1.2}.c span{color:var(--mute);font-size:.78rem}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.bar button{background:var(--accent);color:#0b1220;border:0;border-radius:6px;padding:7px 14px;font:inherit;font-weight:600;cursor:pointer}
+.bar button.alt{background:var(--panel);color:var(--fg);border:1px solid var(--line)}
+.bar .st{color:var(--mute);font-size:.85rem}
+ol{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+li{border-top:1px solid var(--line);background:var(--panel);padding:8px 10px;min-width:0}
+li:first-child{border-top:0}
+li.dim{opacity:.18}
+.row{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.seq{color:var(--mute);font:12px ui-monospace,Menlo,Consolas,monospace;min-width:2.2em}
+.tag{font:600 11px ui-monospace,Menlo,Consolas,monospace;text-transform:uppercase;padding:1px 7px;border-radius:999px;border:1px solid currentColor}
+.t-repair{color:var(--repair)}.t-cache{color:var(--cache)}.t-compact{color:var(--compact)}.t-guard{color:var(--guard)}
+.t-watchdog{color:var(--watch)}.t-model{color:var(--model)}.t-retry{color:var(--retry)}.t-budget{color:var(--budget)}.t-tool{color:var(--tool)}.t-run{color:var(--accent)}.t-done{color:var(--ok)}
+.msg{flex:1 1 220px;min-width:0;overflow-wrap:anywhere}
+.hash{color:var(--mute);font:11px ui-monospace,Menlo,Consolas,monospace}
+details{margin:6px 0 0 2.6em}summary{cursor:pointer;color:var(--accent);font-size:.82rem}
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+@media(max-width:620px){.ba{grid-template-columns:1fr}details{margin-left:0}}
+pre{margin:0;background:#0b0f14;border:1px solid var(--line);border-radius:6px;padding:8px;font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}
+.lab{color:var(--mute);font-size:.75rem;margin:0 0 2px}
+.final{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.final p{margin:2px 0}
+.err{color:var(--guard)}
+footer{margin-top:22px;color:var(--mute);font-size:.82rem}
+a{color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+<h1>crashproof-agent</h1>
+<p class="sub">Replay of recorded runs. Five protections on one agent loop, shown step by step.</p>
+<div class="note"><b>What this is.</b> Each tab replays a real run that the Python code recorded, using a scripted stand-in for the model so the failures happen on cue. Nothing runs or calls a model in your browser. The same runs are in <code>docs/runs.json</code>, and a test fails if that file stops matching what the code produces.</div>
+<div class="tabs" id="tabs" role="tablist"></div>
+<section id="view" hidden>
+<h2 id="title"></h2>
+<p class="blurb" id="blurb"></p>
+<p class="task" id="task"></p>
+<div class="counters" id="counters"></div>
+<div class="bar"><button id="play">Play</button><button class="alt" id="all">Show all</button><span class="st" id="st"></span></div>
+<ol id="log"></ol>
+<div class="final" id="final"></div>
+</section>
+<p class="err" id="error" hidden></p>
+<footer>Source and tests: <a href="https://github.com/rcortez056-spec/crashproof-agent">github.com/rcortez056-spec/crashproof-agent</a>. Each ledger line is hash-chained to the one before it; <code>crashproof-agent verify</code> detects an edited line.</footer>
+</main>
+<script>
+(function () {
+  "use strict";
+  var TAGS = {
+    run_started: ["run", "run"], run_finished: ["done", "end"], done: ["done", "final answer"], stopped: ["budget", "stopped"],
+    model_call: ["model", "model"], model_error: ["retry", "retry"], model_crash: ["model", "crash"],
+    reply_repaired: ["repair", "repair"], reply_rejected: ["repair", "rejected"],
+    cache_hit: ["cache", "cache"], cache_refused: ["cache", "cache guard"],
+    compacted: ["compact", "compact"], tool_ran: ["tool", "tool"], tool_failed: ["tool", "tool error"],
+    duplicate_blocked: ["guard", "guard"], loop_halt: ["watchdog", "watchdog"]
+  };
+  var SCEN = [], current = null, shown = 0, timer = null;
+  var $ = function (id) { return document.getElementById(id); };
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+  function j(v) { return JSON.stringify(v); }
+  function short(s, n) { s = String(s); return s.length > n ? s.slice(0, n - 1) + "\u2026" : s; }
+
+  function kinds(fixes) {
+    var n = {}, order = [];
+    fixes.forEach(function (f) { if (!n[f.kind]) { n[f.kind] = 0; order.push(f.kind); } n[f.kind]++; });
+    return order.map(function (k) { return n[k] > 1 ? k + " \u00d7" + n[k] : k; }).join(", ");
+  }
+
+  function describe(e) {
+    var d = e.data || {}, a = e.action;
+    switch (a) {
+      case "run_started": return "Task: " + short(d.task, 140);
+      case "model_call": return "Step " + d.step + ", attempt " + d.attempt + ": prompt about " + d.prompt_tokens + " tokens, reply " + d.reply_chars + " characters";
+      case "model_error": return "Step " + d.step + ", attempt " + d.attempt + " failed: " + d.error + ". Retrying.";
+      case "model_crash": return "Model raised an unexpected error: " + short(d.error || "", 120);
+      case "reply_repaired": return "Reply was not valid JSON. Repaired with " + (d.fixes || []).length + " fixes: " + kinds(d.fixes || []);
+      case "reply_rejected": return "Reply refused: " + short(d.problem || "", 140);
+      case "cache_hit": return "Step " + d.step + ": reused an earlier reply (similarity " + d.score + "). No model call.";
+      case "cache_refused": return "Step " + d.step + ": " + d.note + ". Asked the model instead.";
+      case "compacted": return "Step " + d.step + ": history shrunk from " + d.before_tokens + " to " + d.after_tokens + " tokens (budget " + d.budget + "). Facts kept: " + ((d.facts && d.facts.kept) || []).join(", ") + (d.facts && d.facts.lost && d.facts.lost.length ? ". LOST: " + d.facts.lost.join(", ") : "");
+      case "tool_ran": return "Ran " + d.tool + "(" + short(j(d.args), 90) + ")";
+      case "tool_failed": return d.tool + " failed: " + short(d.error || "", 110);
+      case "duplicate_blocked": return "Blocked a repeat of " + d.tool + ". It already ran as " + d.earlier_tx + ", so the real call was not made again.";
+      case "loop_halt": return "Loop detected after " + ((d.findings || []).length) + " findings. Run stopped before spending more.";
+      case "done": return "Answer: " + short(d.answer, 160);
+      case "stopped": return "Stopped (" + d.status + "): " + short(d.reason || "", 160);
+      case "run_finished": return "Run finished: " + d.status + ", " + d.model_calls + " model calls";
+    }
+    return a;
+  }
+
+  function details(e) {
+    var d = e.data || {};
+    if (e.action === "reply_repaired") {
+      var box = el("details"), s = el("summary", null, "see the before and after");
+      box.appendChild(s);
+      var g = el("div", "ba"), l = el("div"), r = el("div");
+      l.appendChild(el("p", "lab", "model wrote")); l.appendChild(el("pre", null, d.before));
+      r.appendChild(el("p", "lab", "after repair")); r.appendChild(el("pre", null, d.after));
+      g.appendChild(l); g.appendChild(r); box.appendChild(g);
+      var f = el("pre", null, (d.fixes || []).map(function (x) { return "line " + x.line + ", col " + x.col + ": " + x.detail; }).join("\n"));
+      f.style.marginTop = "8px"; box.appendChild(f);
+      return box;
+    }
+    if (e.action === "compacted") {
+      var b = el("details"); b.appendChild(el("summary", null, "see what was cut"));
+      b.appendChild(el("pre", null, (d.steps || []).map(function (x) { return x.name + ": saved " + x.saved_tokens + " tokens"; }).join("\n")));
+      return b;
+    }
+    if (e.action === "loop_halt") {
+      var c = el("details"); c.appendChild(el("summary", null, "see what the watchdog saw"));
+      c.appendChild(el("pre", null, (d.findings || []).map(function (x) { return x.detail; }).join("\n")));
+      return c;
+    }
+    if (e.action === "tool_ran" || e.action === "duplicate_blocked") {
+      var t = el("details"); t.appendChild(el("summary", null, "see the call"));
+      t.appendChild(el("pre", null, JSON.stringify(d, null, 1)));
+      return t;
+    }
+    return null;
+  }
+
+  function render(entry) {
+    var li = el("li"), row = el("div", "row"), m = TAGS[entry.action] || ["model", entry.action];
+    row.appendChild(el("span", "seq", String(entry.seq)));
+    row.appendChild(el("span", "tag t-" + m[0], m[1]));
+    row.appendChild(el("span", "msg", describe(entry)));
+    row.appendChild(el("span", "hash", entry.hash));
+    li.appendChild(row);
+    var x = details(entry); if (x) li.appendChild(x);
+    return li;
+  }
+
+  function counters(sc) {
+    var box = $("counters"); box.textContent = "";
+    var last = sc.runs[sc.runs.length - 1].result;
+    var calls = sc.runs.reduce(function (n, r) { return n + r.result.model_calls; }, 0);
+    var items = [
+      ["model calls", calls], ["tool calls", sc.runs.reduce(function (n, r) { return n + r.result.tool_calls; }, 0)],
+      ["retries", sc.runs.reduce(function (n, r) { return n + r.result.retries; }, 0)],
+      ["replies repaired", sc.runs.reduce(function (n, r) { return n + r.result.repaired_replies; }, 0)],
+      ["compactions", sc.runs.reduce(function (n, r) { return n + r.result.compactions; }, 0)],
+      ["cache hits", sc.runs.reduce(function (n, r) { return n + r.result.cache_hits; }, 0)],
+      ["duplicates blocked", sc.runs.reduce(function (n, r) { return n + r.result.blocked_duplicates; }, 0)],
+      ["emails really sent", sc.emails_sent.length]
+    ];
+    items.forEach(function (it) {
+      var c = el("div", "c"); c.appendChild(el("b", null, String(it[1]))); c.appendChild(el("span", null, it[0])); box.appendChild(c);
+    });
+  }
+
+  function finalBox(sc) {
+    var f = $("final"); f.textContent = "";
+    sc.runs.forEach(function (r, i) {
+      var res = r.result;
+      var p = el("p", null, (sc.runs.length > 1 ? "Run " + (i + 1) + ": " : "") + res.status.toUpperCase() + ". " + (res.answer || res.reason));
+      f.appendChild(p);
+    });
+    f.appendChild(el("p", "hash", "ledger: " + sc.ledger.entries + " entries, chain " + (sc.ledger.ok ? "intact" : "BROKEN") + ", head " + sc.ledger.head.slice(0, 16)));
+  }
+
+  function paint() {
+    var items = $("log").children;
+    for (var i = 0; i < items.length; i++) items[i].classList.toggle("dim", i >= shown);
+    var n = current.entries.length;
+    $("st").textContent = shown >= n ? "all " + n + " ledger entries shown" : shown + " of " + n + " ledger entries";
+    $("play").textContent = timer ? "Pause" : (shown >= n ? "Replay" : "Play");
+  }
+  function stop() { if (timer) { clearInterval(timer); timer = null; } }
+  function select(i) {
+    stop(); current = SCEN[i];
+    var tabs = $("tabs").children;
+    for (var k = 0; k < tabs.length; k++) tabs[k].setAttribute("aria-selected", k === i ? "true" : "false");
+    $("title").textContent = current.title;
+    $("blurb").textContent = current.blurb;
+    var tk = $("task"); tk.textContent = "";
+    current.runs.forEach(function (r, n) {
+      var p = el("div"); p.appendChild(el("span", null, current.runs.length > 1 ? "Task " + (n + 1) + ": " : "Task: ")); p.appendChild(document.createTextNode(r.task)); tk.appendChild(p);
+    });
+    counters(current); finalBox(current);
+    var log = $("log"); log.textContent = "";
+    current.entries.forEach(function (e) { log.appendChild(render(e)); });
+    shown = current.entries.length; paint();
+  }
+  function play() {
+    var n = current.entries.length;
+    if (timer) { stop(); paint(); return; }
+    if (shown >= n) shown = 0;
+    paint();
+    timer = setInterval(function () {
+      shown++; if (shown >= n) stop(); paint();
+      var items = $("log").children; if (items[shown - 1]) items[shown - 1].scrollIntoView({ block: "nearest" });
+    }, 600);
+    shown = Math.max(shown, 1); paint();
+  }
+
+  $("play").addEventListener("click", play);
+  $("all").addEventListener("click", function () { stop(); shown = current.entries.length; paint(); });
+
+  fetch("runs.json").then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(function (data) {
+    SCEN = data.scenarios;
+    SCEN.forEach(function (sc, i) {
+      var b = el("button", null, sc.name); b.type = "button"; b.setAttribute("role", "tab");
+      b.addEventListener("click", function () { select(i); });
+      $("tabs").appendChild(b);
+    });
+    $("view").hidden = false; select(0);
+  }).catch(function (e) {
+    var p = $("error"); p.hidden = false;
+    p.textContent = "Could not load runs.json (" + e.message + "). Open this page from its web address or a local web server; browsers block file:// reads.";
+  });
+})();
+</script>
+</body>
+</html>
