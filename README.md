@@ -123,6 +123,7 @@ python -W error -m unittest discover -s tests -t . -v
 - **Token counts are estimates**, not a real tokenizer, so the budget is approximate.
 - **Compaction can drop detail.** It reports any fact you named that it lost; it cannot know about facts you did not name.
 - **The ledger detects edits, with limits.** Without a `ledger_key` it is a plain SHA-256 chain, so someone who rewrites every line can recompute a valid one. A `ledger_key` makes it an HMAC chain that needs the key to rebuild. Cutting entries off the end is only noticed if you saved the head hash earlier. The `crashproof-agent verify` command checks unkeyed ledgers only.
+- **The ledger does not check what the agent logs.** It proves entries were not changed after they were written. It does not prove the agent logged the right thing, and inputs are not signed at the source.
 - **Tools run in your process, with your permissions.** The loop does not sandbox them.
 
 ## License
