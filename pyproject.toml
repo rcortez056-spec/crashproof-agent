@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "crashproof-agent"
+version = "0.1.0"
+description = "A tool-using agent loop that survives bad JSON, flaky models, long histories, repeated side effects and loops, with a tamper-evident log."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Ramon Cortez" }]
+dependencies = []
+
+[project.scripts]
+crashproof-agent = "crashproof_agent.cli:main"
+
+[tool.setuptools]
+packages = [
+  "crashproof_agent",
+  "crashproof_agent._vendor",
+  "crashproof_agent._vendor.json_repair",
+  "crashproof_agent._vendor.context_compactor",
+  "crashproof_agent._vendor.similar_prompt_cache",
+  "crashproof_agent._vendor.guarded_agent_runner",
+  "crashproof_agent._vendor.guarded_agent_runner.ledger",
+]
