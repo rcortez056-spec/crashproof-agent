@@ -114,9 +114,26 @@ python -W error -m unittest discover -s tests -t . -v
 
 61 tests, run on Python 3.11, 3.12 and 3.13 in CI. They cover each protection, the eight demo scenarios, the command line, the vendored hashes, and that the replay page's data (`docs/runs.json`) is exactly what the code produces. A model call is always a scripted function, so the tests are fast and repeatable.
 
+## One live run
+
+On 2026-12-25 the loop was driven by Claude Haiku: a fresh Claude Code subagent answered each prompt (not the raw API). The order and email tools are stand-ins, so no real email was sent. All 16 replies are saved in [examples/live/replies.json](examples/live/replies.json).
+
+| Task | Runs | Finished | Emails sent |
+|---|---|---|---|
+| "Tell Ana when order 1042 arrives." | 3 | 3 | 0 |
+| "Email Ana that order 1042 has shipped, with its listed arrival date." | 3 | 3 | 1 per run |
+
+- In the first task Claude declined to email: the listed date (Dec 23) had passed and the order was not marked delivered. The second task was written after seeing that.
+- One reply of the 16 was plain text instead of JSON. The loop rejected it, asked again, and got a usable reply.
+- The duplicate guard never had to act, because no reply asked to send twice. The cache was off.
+
+```bash
+python examples/live/replay_live.py
+```
+
 ## Honest limits
 
-- **Never run against a live model.** Every test and demo uses a scripted stand-in that fails on cue. The loop expects one JSON object per reply; how often a real model follows that is something this repo does not measure.
+- **Only one small live run** (above), never against a model provider's API. Every test and demo uses a scripted stand-in that fails on cue. How often a real model follows the one-JSON-object format is not measured by six runs.
 - **The browser page is a replay.** It shows recorded runs from `docs/runs.json`. It does not execute the agent.
 - **The duplicate guard covers one run.** Two separate runs may each send the email. It matches the exact same tool and arguments, so a reworded request is a different call.
 - **The cache matches by text similarity**, with a guard for differing numbers and content words. It can still reuse a reply that is wrong for your task; turn it off with `cache=None` if that is not acceptable.
